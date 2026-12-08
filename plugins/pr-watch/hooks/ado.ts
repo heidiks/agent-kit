@@ -412,7 +412,7 @@ export const SUMMARY_SYSTEM = [
 
 export type NotifyLevel = 'off' | 'important' | 'all'
 
-export type Notification = { title: string; prTitle: string; icon: string; message: string; url: string }
+export type Notification = { title: string; prTitle: string; icon: string; action: string; message: string; url: string }
 
 const failingNames = (pr: WatchedPr) => pr.checks.filter(c => c.state === 'fail' && c.name !== 'conflict').map(c => c.name)
 const hasConflict = (pr: WatchedPr) => pr.checks.some(c => c.name === 'conflict')
@@ -428,32 +428,32 @@ export function notificationFor(before: WatchedPr, after: WatchedPr, level: Noti
     return undefined
   }
   const title = prLabel(after)
-  const note = (icon: string, message: string) => ({ title, prTitle: after.title, icon, message, url: after.url })
+  const note = (icon: string, action: string, message: string) => ({ title, prTitle: after.title, icon, action, message, url: after.url })
 
   if (hasConflict(after) && !hasConflict(before)) {
-    return note('⚠️', `conflict with ${after.targetBranch ?? 'the target branch'}`)
+    return note('⚠️', 'Conflict', `with ${after.targetBranch ?? 'the target branch'}`)
   }
   const failed = newOnes(failingNames(after), failingNames(before))
   if (failed.length > 0) {
-    return note('❌', `failed: ${failed.join(', ')}`)
+    return note('❌', 'Check failed', failed.join(', '))
   }
   const approvals = newOnes(awaitingApproval(after), awaitingApproval(before))
   if (approvals.length > 0) {
-    return note('⏳', `awaiting approval: ${approvals.join(', ')}`)
+    return note('⏳', 'Awaiting approval', approvals.join(', '))
   }
   const requested = newOnes(changesRequested(after), changesRequested(before))
   if (requested.length > 0) {
-    return note('✋', `changes requested by ${requested.join(', ')}`)
+    return note('✋', 'Changes requested', `by ${requested.join(', ')}`)
   }
   if (after.isDone && !before.isDone) {
-    if (after.phase === 'abandoned') return note('🚫', 'abandoned')
-    return after.isFailed ? note('❌', 'finished with failures') : note('✅', 'shipped: every post-merge check passed')
+    if (after.phase === 'abandoned') return note('🚫', 'Abandoned', 'closed without merging')
+    return after.isFailed ? note('❌', 'Finished with failures', 'post-merge checks failed') : note('✅', 'Shipped', 'every post-merge check passed')
   }
   if (after.phase === 'merged' && before.phase !== 'merged') {
-    return note('🔀', 'merged, watching the pipelines')
+    return note('🔀', 'Merged', 'watching the pipelines')
   }
   if (level === 'all' && describe(before.phase, before.checks) !== describe(after.phase, after.checks)) {
-    return note('🔄', describe(after.phase, after.checks))
+    return note('🔄', 'Updated', describe(after.phase, after.checks))
   }
 
   return undefined
