@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.10
+
+- System notifications start the title with a color icon for the event: ❌ failed, ⚠️ conflict, ⏳ awaiting approval, ✋ changes requested, 🔀 merged, ✅ shipped, 🚫 abandoned and 🔄 any other change (`all` level). The monochrome symbol left the message, and the merge notification had none.
+- A merge conflict is its own notification (`conflict with main`), sent once when it appears, instead of showing up as `✗ failed: conflict` like a broken build.
+
 ## 0.3.9
 
 - The PR number, check names and the overview's plan, task and PR labels are buttons that open their page, not terminal hyperlinks. In a terminal without hyperlink support (such as herdr), the hyperlink fell back to the text followed by the full URL, which wrapped the PR column over several lines. The PR number and the plan id are no longer bold: Claude Code 2.1.292 takes only a text label on a button.

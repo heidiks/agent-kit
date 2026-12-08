@@ -255,23 +255,29 @@ test('notificationFor: important events only, never the first read', () => {
   const base = watched({ phase: 'gate', url: 'https://x/pr/1', checks: [{ name: 'build', state: 'running' }] })
   const failing = { ...base, checks: [{ name: 'build', state: 'fail' as const }] }
   expect(notificationFor(watched({ phase: 'loading' }), failing, 'important')).toBe(undefined)
-  expect(notificationFor(base, failing, 'important')).toEqual({ title: 'r !1', prTitle: 't', message: '✗ failed: build', url: 'https://x/pr/1' })
+  expect(notificationFor(base, failing, 'important')).toEqual({ title: 'r !1', prTitle: 't', icon: '❌', message: 'failed: build', url: 'https://x/pr/1' })
   expect(notificationFor(base, failing, 'off')).toBe(undefined)
   expect(notificationFor(failing, failing, 'important')).toBe(undefined)
 
   const passing = { ...base, checks: [{ name: 'build', state: 'ok' as const }] }
   expect(notificationFor(base, passing, 'important')).toBe(undefined)
-  expect(notificationFor(base, passing, 'all')?.message).toBe('gate · ✓ build')
+  expect(notificationFor(base, passing, 'all')).toMatchObject({ icon: '🔄', message: 'gate · ✓ build' })
 
   const asked = { ...base, checks: [{ name: 'bob', state: 'warn' as const }] }
-  expect(notificationFor(base, asked, 'important')?.message).toBe('! changes requested by bob')
+  expect(notificationFor(base, asked, 'important')).toMatchObject({ icon: '✋', message: 'changes requested by bob' })
 
   const merged = { ...base, phase: 'merged' as const, checks: [{ name: 'CD', state: 'running' as const, href: 'h', stages: [{ name: 'prod', state: 'pending' as const, note: 'awaiting approval' }] }] }
-  expect(notificationFor(base, merged, 'important')?.message).toBe('◐ awaiting approval: prod')
+  expect(notificationFor(base, merged, 'important')).toMatchObject({ icon: '⏳', message: 'awaiting approval: prod' })
 
   const shipped = { ...merged, isDone: true, checks: [{ name: 'CD', state: 'ok' as const }] }
-  expect(notificationFor(merged, shipped, 'important')?.message).toBe('✓ shipped: every post-merge check passed')
-  expect(notificationFor(base, { ...base, phase: 'merged' as const, checks: [] }, 'important')?.message).toBe('merged, watching the pipelines')
+  expect(notificationFor(merged, shipped, 'important')).toMatchObject({ icon: '✅', message: 'shipped: every post-merge check passed' })
+  expect(notificationFor(base, { ...base, phase: 'merged' as const, checks: [] }, 'important')).toMatchObject({ icon: '🔀', message: 'merged, watching the pipelines' })
+
+  const conflicted = { ...base, targetBranch: 'main', checks: [{ name: 'build', state: 'fail' as const }, { name: 'conflict', state: 'fail' as const }] }
+  expect(notificationFor(base, conflicted, 'important')).toMatchObject({ icon: '⚠️', message: 'conflict with main' })
+  expect(notificationFor(conflicted, conflicted, 'important')).toBe(undefined)
+  expect(notificationFor(failing, { ...failing, checks: [...failing.checks, { name: 'conflict', state: 'fail' as const }] }, 'important')?.message).toBe('conflict with the target branch')
+  expect(notificationFor(conflicted, { ...conflicted, checks: [{ name: 'build', state: 'fail' as const }] }, 'important')).toBe(undefined)
 })
 
 test('isWaitingTooLong: only PRs waiting on review or approval for over 24h', () => {
