@@ -323,8 +323,8 @@ const APPLESCRIPT_NOTIFY = [
 ]
 
 export async function sendNotification(io: Io, notification: Notification): Promise<boolean> {
-  const { title, prTitle, icon, message, url } = notification
-  const heading = `${icon} pr-watch · ${title}`
+  const { title, prTitle, icon, action, message, url } = notification
+  const heading = `${icon} ${action} · ${title}`
   const attempts = [
     ['terminal-notifier', '-title', heading, '-subtitle', prTitle, '-message', message, '-sound', 'Glass', '-group', title, ...(url.startsWith('https://') ? ['-open', url] : [])],
     ['osascript', ...APPLESCRIPT_NOTIFY, heading, prTitle, message],

@@ -2,7 +2,7 @@ import { expect, test } from 'claude-code/testing'
 
 import { investigatePrompt, sendNotification } from './providers'
 
-const NOTE = { title: 'web-app !1', prTitle: 'feat: pix reconciliation', icon: '❌', message: 'failed: build', url: 'https://x/pr/1' }
+const NOTE = { title: 'web-app !1', prTitle: 'feat: pix reconciliation', icon: '❌', action: 'Check failed', message: 'build', url: 'https://x/pr/1' }
 
 test('sendNotification: terminal-notifier first, osascript next, argv only', async () => {
   const calls: string[][] = []
@@ -17,7 +17,7 @@ test('sendNotification: terminal-notifier first, osascript next, argv only', asy
   expect(await sendNotification(io, NOTE)).toBe(true)
   expect(calls.map(c => c[0])).toEqual(['terminal-notifier', 'osascript'])
   expect(calls[0]).toContain('-open')
-  expect(calls[1]?.slice(-3)).toEqual(['❌ pr-watch · web-app !1', 'feat: pix reconciliation', 'failed: build'])
+  expect(calls[1]?.slice(-3)).toEqual(['❌ Check failed · web-app !1', 'feat: pix reconciliation', 'build'])
 })
 
 test('sendNotification: reports false when nothing can notify', async () => {

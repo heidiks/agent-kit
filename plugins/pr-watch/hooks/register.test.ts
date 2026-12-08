@@ -436,7 +436,7 @@ test('a state change after the first read sends a system notification', async ($
   buildStatus = 'rejected'
   await clock.advance(16_000)
   expect(notified.length).toBe(2)
-  expect(notified[1]?.slice(-3)).toEqual(['❌ pr-watch · web-app !123', 'feat: x', 'failed: build'])
+  expect(notified[1]?.slice(-3)).toEqual(['❌ Check failed · web-app !123', 'feat: x', 'build'])
 })
 
 test('mine watches your PRs from the session repo and catalogs the rest for the overview', { options: { githubHosts: 'github.com, github.example.com', currentBranch: false, tasks: false } }, async ($, on) => {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.11
+
+- The notification title names the event after its icon, in place of `pr-watch`: `⏳ Awaiting approval · repo#45`, with the detail (`prod`, `by bob`, `with main`) as the message. Without `pr-watch` the title fits the macOS banner, which cut titles longer than about 40 characters.
+
 ## 0.3.10
 
 - System notifications start the title with a color icon for the event: ❌ failed, ⚠️ conflict, ⏳ awaiting approval, ✋ changes requested, 🔀 merged, ✅ shipped, 🚫 abandoned and 🔄 any other change (`all` level). The monochrome symbol left the message, and the merge notification had none.
