@@ -14,15 +14,21 @@ test('sendNotification: terminal-notifier first, osascript next, argv only', asy
       return { exitCode: 0, stdout: '', stderr: '' }
     },
   }
-  expect(await sendNotification(io, NOTE)).toBe(true)
+  expect(await sendNotification(io, NOTE, false)).toBe(true)
   expect(calls.map(c => c[0])).toEqual(['terminal-notifier', 'osascript'])
   expect(calls[0]).toContain('-open')
   expect(calls[1]?.slice(-3)).toEqual(['❌ Check failed · web-app !1', 'feat: pix reconciliation', 'build'])
+  expect(calls.flat().join(' ')).not.toContain('Glass')
+
+  calls.length = 0
+  await sendNotification(io, NOTE, true)
+  expect(calls[0]).toContain('Glass')
+  expect(calls[1]?.join(' ')).toContain('sound name "Glass"')
 })
 
 test('sendNotification: reports false when nothing can notify', async () => {
   const io = { now: async () => 0, run: async () => ({ exitCode: 1, stdout: '', stderr: '' }) }
-  expect(await sendNotification(io, NOTE)).toBe(false)
+  expect(await sendNotification(io, NOTE, false)).toBe(false)
 })
 
 test('investigatePrompt: CI text stays inside a data block it cannot close', () => {

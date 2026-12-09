@@ -1,6 +1,6 @@
 {
   "name": "pr-watch",
-  "version": "0.3.11",
+  "version": "0.3.12",
   "description": "Watches gate, reviews and post-merge pipelines of Azure DevOps and GitHub pull requests",
   "author": {
     "name": "heidiks"
@@ -55,6 +55,12 @@
         "all"
       ],
       "default": "important"
+    },
+    "notifySound": {
+      "type": "boolean",
+      "title": "Notification sound",
+      "description": "Play a sound with each system notification",
+      "default": false
     },
     "tasks": {
       "type": "boolean",

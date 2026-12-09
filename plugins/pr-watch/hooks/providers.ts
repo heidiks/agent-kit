@@ -42,6 +42,7 @@ export type Settings = {
   currentBranch: boolean
   maxRows: number
   notify: NotifyLevel
+  hasNotifySound: boolean
   tasks: boolean
 }
 
@@ -316,18 +317,18 @@ export function investigatePrompt(pr: WatchedPr, item: Check): string {
   ].join('\n')
 }
 
-const APPLESCRIPT_NOTIFY = [
+const applescriptNotify = (hasSound: boolean) => [
   '-e', 'on run argv',
-  '-e', 'display notification (item 3 of argv) with title (item 1 of argv) subtitle (item 2 of argv) sound name "Glass"',
+  '-e', `display notification (item 3 of argv) with title (item 1 of argv) subtitle (item 2 of argv)${hasSound ? ' sound name "Glass"' : ''}`,
   '-e', 'end run',
 ]
 
-export async function sendNotification(io: Io, notification: Notification): Promise<boolean> {
+export async function sendNotification(io: Io, notification: Notification, hasSound: boolean): Promise<boolean> {
   const { title, prTitle, icon, action, message, url } = notification
   const heading = `${icon} ${action} · ${title}`
   const attempts = [
-    ['terminal-notifier', '-title', heading, '-subtitle', prTitle, '-message', message, '-sound', 'Glass', '-group', title, ...(url.startsWith('https://') ? ['-open', url] : [])],
-    ['osascript', ...APPLESCRIPT_NOTIFY, heading, prTitle, message],
+    ['terminal-notifier', '-title', heading, '-subtitle', prTitle, '-message', message, ...(hasSound ? ['-sound', 'Glass'] : []), '-group', title, ...(url.startsWith('https://') ? ['-open', url] : [])],
+    ['osascript', ...applescriptNotify(hasSound), heading, prTitle, message],
     ['notify-send', heading, `${prTitle}\n${message}`],
   ]
   for (const argv of attempts) {

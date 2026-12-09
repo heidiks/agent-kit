@@ -66,6 +66,7 @@ function readSettings(options: PluginOptions): Settings {
     maxRows: Math.max(1, Math.floor(Number(options.maxRows ?? 5)) || 5),
     tasks: options.tasks !== false,
     notify: NOTIFY_LEVELS.includes(options.notify as NotifyLevel) ? (options.notify as NotifyLevel) : 'important',
+    hasNotifySound: options.notifySound === true,
   }
 }
 
@@ -227,7 +228,7 @@ async function refreshOne($: EngineInterface, pr: WatchedPr, settings: Settings)
   }
   const notification = notificationFor(pr, next, settings.notify)
   if (notification) {
-    void sendNotification(ioOf($), notification)
+    void sendNotification(ioOf($), notification, settings.hasNotifySound)
   }
   nextAt.set(pr.key, checkedAt + pollDelay(next))
   await update($, prs, list => list.map(p => (p.key === pr.key ? next : p)))
