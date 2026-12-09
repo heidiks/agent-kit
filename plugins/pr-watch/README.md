@@ -116,6 +116,7 @@ Under `/plugin` > pr-watch > configure:
 | Current branch PR | on | Watch the open PR of the current branch on session start |
 | PRs in the band | 5 | How many PRs the band shows before `+N more` |
 | System notifications | `important` | `off`, `important` or `all` (every state change) |
+| Notification sound | off | Play a sound with each system notification |
 | Spec tasks | on | Read `docs/prd` task files to link PRs to tasks |
 
 ## Privacy

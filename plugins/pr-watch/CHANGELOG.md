@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.12
+
+- System notifications are silent by default. The new `Notification sound` option, under `/plugin` > pr-watch > configure, plays the sound again.
+
 ## 0.3.11
 
 - The notification title names the event after its icon, in place of `pr-watch`: `⏳ Awaiting approval · repo#45`, with the detail (`prod`, `by bob`, `with main`) as the message. Without `pr-watch` the title fits the macOS banner, which cut titles longer than about 40 characters.
